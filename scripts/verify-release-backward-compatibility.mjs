@@ -100,6 +100,19 @@ const sellerStageVocabulary = assertVocabularyExpansion({
 })
 const sellerFunnelCompatibility = assertSellerFunnelCompatibility(candidateSellerStageSql, baseSellerStages)
 
+const listingEventConstraint = 'listing_events_event_type_check'
+// The original table predates the append-only migration history.
+const listingVocabulary = (migrations) => {
+  const migration = migrations.filter(({ sql }) => sql.includes(`add constraint ${listingEventConstraint}`)).at(-1)
+  return migration ? extractConstraintVocabulary(migration.sql, listingEventConstraint, 'event_type') : ['VIEW', 'CONTACT_REVEAL']
+}
+const candidateListingEvents = listingVocabulary(candidateMigrations)
+const listingEventVocabulary = assertVocabularyExpansion({
+  name: listingEventConstraint,
+  baseValues: listingVocabulary(baseMigrations),
+  candidateValues: candidateListingEvents,
+})
+
 const baseFunctionSql = latestSqlContaining(baseMigrations, `create or replace function public.${buyerFunctionName}`)
 const candidateFunctionSql = latestSqlContaining(candidateMigrations, `create or replace function public.${buyerFunctionName}`)
 const buyerFunction = assertStableFunctionContract({
@@ -115,12 +128,16 @@ if (requireLive) {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY
   assert.ok(url && key, 'Live compatibility requires production Supabase URL and service role key')
   const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } })
-  const [observedNotificationTypes, observedSellerStages] = await Promise.all([
+  const [observedNotificationTypes, observedSellerStages, observedListingEvents] = await Promise.all([
     readObservedValues(client, 'commercial_notification_receipts', 'notification_type'),
     readObservedValues(client, 'seller_funnel_events', 'stage'),
+    readObservedValues(client, 'listing_events', 'event_type'),
   ])
   liveData = {
     checked: true,
+    listingEvents: validateLiveVocabulary({
+      name: 'listing_events.event_type', observedValues: observedListingEvents, allowedValues: candidateListingEvents,
+    }),
     notificationTypes: validateLiveVocabulary({
       name: 'commercial_notification_receipts.notification_type',
       observedValues: observedNotificationTypes,
@@ -142,6 +159,7 @@ console.log(JSON.stringify({
   migrationCount: changedMigrations.length,
   notificationVocabulary,
   sellerStageVocabulary,
+  listingEventVocabulary,
   sellerFunnelCompatibility,
   buyerFunction,
   destructiveDdl,

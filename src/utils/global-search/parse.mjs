@@ -57,7 +57,7 @@ export function categoryForPath(path) {
   if (key === 'envelopes') return 'envelopes'
   if (key === 'baskets') return 'baskets'
   if (['burners', 'burner-frames', 'burners-frames'].includes(key)) return 'burners'
-  if (['bottomends', 'bottom-ends'].includes(key)) return 'bottom-end'
+  if (['bottomends', 'bottom-ends', 'bottom-end'].includes(key)) return 'bottom-end'
   if (['tanks', 'fuel-system'].includes(key)) return 'cylinders'
   if (['fans', 'vehicles', 'trailers', 'instruments', 'other', 'inflation-equipment', 'instruments-avionics', 'accessories-spare-parts', 'trailers-transport'].includes(key)) return 'other-equipment'
   return null

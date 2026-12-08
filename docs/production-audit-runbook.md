@@ -46,7 +46,7 @@ Run this only after the matching code and database migration are deployed. Do no
 1. Execute the newsletter endpoint in `dry_run` and confirm recipient/listing counts, period key and audit run without sending messages.
 2. Confirm a live or test email is counted as sent only when its recipient audit row contains a Resend acceptance ID; missing credentials must report zero sent.
 3. Confirm a partial Resend response records status `partial`, returns failure and blocks automatic whole-batch retries.
-4. Confirm only the GitHub Actions schedule on days 1 and 16 is active for newsletter delivery.
+4. Confirm only Netlify `newsletter-scheduled` on days 1 and 16 at 09:13 UTC is active for newsletter delivery. Its background worker reuses the canonical edition ledger. GitHub newsletter dispatch must remain manual-only.
 5. Execute `/api/cron/social?dryRun=1&limit=1` with approved authentication and confirm one eligible item is planned without calling Meta.
 6. Execute `/api/cron/social?dryRun=1&limit=1&providerCheck=1` with approved authentication and confirm Meta reports valid credentials or an actionable token/permission error without creating media.
 7. Confirm the Netlify scheduled function targets `/api/cron/social?limit=1` and its latest scheduled execution has no authentication or configuration error.

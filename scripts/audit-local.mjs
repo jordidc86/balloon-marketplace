@@ -1105,10 +1105,20 @@ const checks = [
     required: ['hidden sm:inline text-sm font-medium', 'space-x-2 sm:space-x-4', 'px-2 sm:px-4 py-2'],
   },
   {
-    name: 'Newsletter has one documented bi-weekly production schedule',
+    name: 'Newsletter manual dispatch retains environment approval and duplicate protection',
     file: '.github/workflows/newsletter.yml',
-    required: ["cron: '13 9 1,16 * *'", 'production-newsletter', 'dry_run', '.failedCount // .run.failed_count // 0', 'automatic retry remains blocked'],
-    forbidden: ['--retry-all-errors', '--retry 3'],
+    required: ['production-newsletter', 'dry_run', '.failedCount // .run.failed_count // 0', 'automatic retry remains blocked'],
+    forbidden: ['schedule:', 'cron:', '--retry-all-errors', '--retry 3'],
+  },
+  {
+    name: 'Newsletter has one Netlify timer and a background edition worker',
+    file: 'netlify/functions/newsletter-scheduled.mjs',
+    required: ["schedule: '13 9 1,16 * *'", 'enqueueScheduledNewsletter', 'CRON_SECRET'],
+  },
+  {
+    name: 'Newsletter worker rejects stale editions and does not retry whole batches',
+    file: 'src/utils/newsletter-schedule.mjs',
+    required: ['timingSafeEqual', 'Queue acceptance unverified', 'Stale or invalid newsletter edition', "body.run?.status !== 'sent'", 'periodKey: current.periodKey'],
   },
   {
     name: 'Newsletter dry-run is a true read-only simulation',

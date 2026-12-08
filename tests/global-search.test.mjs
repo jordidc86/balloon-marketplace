@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { GLOBAL_SEARCH_SOURCES, getGlobalSearchSource, safeListingUrl, registrationFromText, normalizeSearchText, filterGlobalListings } from '../src/utils/global-search/sources.mjs'
-import { parseSourcePage } from '../src/utils/global-search/parse.mjs'
+import { parseSourcePage, parseSourcePageData } from '../src/utils/global-search/parse.mjs'
 import { robotsPolicy } from '../src/utils/global-search/robots.mjs'
 import { fetchSourceSnapshot } from '../src/utils/global-search/fetch.mjs'
 
@@ -44,6 +44,16 @@ const fixtures = {
   swapballoon: '<li class="wc-block-grid__product"><a href="/4sale/example/"><div class="wc-block-grid__product-title">Balloon</div></a><div class="price">€ 1.200,00 (excl-tax)</div></li>',
   barnstormers: '<div class="classified_single"><a class="listing_header" href="/classified-123-BALLOON.html?catid=20502">Balloon</a><span class="price">$2,500</span><span class="contact">Private Person, 0123456789</span></div>',
 }
+
+test('SecondHand bottom-end category uses the live category path and remains searchable as bottom ends', () => {
+  const source = getGlobalSearchSource('secondhand')
+  assert.equal(source.pages.length, 10)
+  assert.ok(source.pages.includes('/classified-category/bottom-end/'))
+  assert.ok(!source.pages.includes('/classified-category/other/'))
+  const result = parseSourcePageData(fixtures.secondhand, source, '/classified-category/bottom-end/')
+  assert.equal(result.listings[0].category, 'bottom-end')
+  assert.throws(() => parseSourcePageData('<html><h1>Find your next balloon</h1></html>', source, '/classified-category/bottom-end/'), /format/)
+})
 for (const [id, html] of Object.entries(fixtures)) test(`${id}: source layout produces minimal metadata and unique links`, () => {
   const results = parseSourcePage(html + html, getGlobalSearchSource(id))
   assert.equal(results.length, 1)

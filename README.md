@@ -53,9 +53,11 @@ This command requires Docker, creates and removes a disposable local Supabase da
 
 ## Newsletter
 
-The bi-weekly newsletter is triggered by `.github/workflows/newsletter.yml` against `/api/cron/newsletter`.
+The single bi-weekly timer is Netlify `newsletter-scheduled`, on days 1 and 16 at 09:13 UTC (10:13 in mainland Spain in winter). It queues `newsletter-background`, which calls the existing `/api/cron/newsletter` and verifies its durable edition result. GitHub `.github/workflows/newsletter.yml` is manual-only; it is not a second recurring trigger.
 
-- Scheduled runs send the normal production newsletter.
+- Scheduled runs send the normal production newsletter once per canonical edition. A late worker cannot send an old edition on another day.
+- Queue acceptance is not email delivery. Inspect `newsletter_runs` and `newsletter_recipients`; running, partial or uncertain editions block whole-batch retries.
+- Dry runs render the real current template in `contentPreview` without storing a run or sending emails. The integrated-search section appears in every edition.
 - Manual runs default to `dry_run=true`.
 - Manual live sends (`dry_run=false`) require the GitHub environment `production-newsletter`.
 - Live newsletter and Premium alert runs count a recipient as sent only when Resend returns an acceptance ID.

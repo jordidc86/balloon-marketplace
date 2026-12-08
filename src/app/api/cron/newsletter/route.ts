@@ -11,6 +11,7 @@ import {
 } from '@/utils/newsletter-recovery.mjs';
 import { siteUrl } from '@/utils/site';
 import { getNewsletterCopy, selectNewsletterListings } from '@/utils/newsletter-listing-rotation.mjs';
+import { renderNewsletterSearchSection } from '@/utils/newsletter-search-section.mjs';
 import {
   buildNewsletterPremiumUrl,
   buildNewsletterCampaign,
@@ -213,12 +214,7 @@ const generateNewsletterHtml = (listings: NewsletterListing[], periodKey: string
             <p style="line-height:1.6;color:#334155">AeroTrade Premium includes new listing alerts, up to five saved searches with daily new-match emails, and 48-hour early access to promoted AeroTrade listings. External marketplaces are reviewed daily. €9.99 per year.</p>
             <a style="color:#c2410c;font-weight:bold" href="${escapeHtml(buildNewsletterPremiumUrl({baseUrl:siteUrl,periodKey}))}">Discover Premium search alerts →</a>
           </div>
-          ${periodKey === '2026-11-16' ? `
-          <div style="margin-top: 32px; padding: 24px; border-radius: 12px; background-color: #fff7ed; border: 1px solid #fed7aa;">
-            <h2 style="margin: 0 0 12px; color: #9a3412; font-size: 24px;">More balloons. One search.</h2>
-            <p style="color: #334155; font-size: 16px; line-height: 1.6;">AeroTrade now brings together listings from our marketplace and other specialist second-hand balloon websites. Search by manufacturer, model or equipment, then open the original advert for full details.</p>
-            <a href="${escapeHtml(buildNewsletterCatalogUrl({ baseUrl: siteUrl, periodKey }))}" style="display: inline-block; background-color: #c45b17; color: white; text-decoration: none; padding: 12px 24px; border-radius: 6px; font-weight: bold;">Explore the search &rarr;</a>
-          </div>` : ''}
+          ${renderNewsletterSearchSection({ baseUrl: siteUrl, periodKey })}
           <p style="text-align: center; margin-top: 32px;"><a href="${escapeHtml(buildNewsletterCatalogUrl({ baseUrl: siteUrl, periodKey }))}" style="color: #c45b17; font-weight: bold;">Search all available balloons and equipment</a></p>
 
           <div style="text-align: center; margin-top: 48px; padding-top: 32px; border-top: 1px solid #e2e8f0;">
@@ -671,6 +667,10 @@ export async function GET(request: Request) {
       });
     }
 
+    const newsletterCopy = getNewsletterCopy(primaryListingCount);
+    const newsletterSubject = newsletterCopy.subject;
+    const htmlBody = generateNewsletterHtml(recentListings, periodKey, newsletterCopy.introduction);
+
     if (dryRun) {
       const newsletterPeriodKey = periodKey;
       await finishActiveRun({
@@ -714,12 +714,14 @@ export async function GET(request: Request) {
           utmMedium: newsletterAttribution.medium,
           utmCampaign: buildNewsletterCampaign(newsletterPeriodKey),
         },
+        contentPreview: {
+          subject: newsletterSubject,
+          html: htmlBody,
+          sha256: newsletterContentSha256(newsletterSubject, htmlBody),
+        },
       });
     }
 
-    const newsletterCopy = getNewsletterCopy(primaryListingCount);
-    const newsletterSubject = newsletterCopy.subject;
-    const htmlBody = generateNewsletterHtml(recentListings, periodKey, newsletterCopy.introduction);
     await persistNewsletterContentSnapshot(
       supabase,
       activeRun.id,
