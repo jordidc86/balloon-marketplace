@@ -5,13 +5,15 @@ import { redirect } from 'next/navigation'
 import { getApplicationOrigin } from '@/utils/navigation.mjs'
 import { siteUrl } from '@/utils/site'
 import { createPremiumMembershipCheckout } from '@/utils/premium-checkout'
+import { searchAlertReturnPath } from '@/utils/search-alert-onboarding.mjs'
 
-export async function createPremiumCheckout() {
+export async function createPremiumCheckout(form:FormData) {
   const supabase = await createClient()
+  const returnPath=searchAlertReturnPath(form.get('returnTo'))
   
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) {
-    throw new Error('Not authenticated')
+    redirect('/login?redirectTo='+encodeURIComponent('/pricing?returnTo='+encodeURIComponent(returnPath)))
   }
 
   const { data: profile } = await supabase
@@ -21,7 +23,7 @@ export async function createPremiumCheckout() {
     .single()
 
   if (profile?.is_premium) {
-    redirect('/dashboard')
+    redirect(returnPath)
   }
 
   const headersList = await import('next/headers').then(m => m.headers())
@@ -32,8 +34,8 @@ export async function createPremiumCheckout() {
     stripeCustomerId: profile?.stripe_customer_id,
     origin,
     source: 'pricing',
-    successPath: '/dashboard?upgraded=true',
-    cancelPath: '/dashboard?premium_payment=canceled',
+    successPath: returnPath+(returnPath.includes('?')?'&':'?')+'premium_payment=processing',
+    cancelPath: '/pricing?canceled=1&returnTo='+encodeURIComponent(returnPath),
   })
   redirect(checkout.url)
 }

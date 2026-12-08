@@ -128,6 +128,7 @@ export default async function DashboardPage({
   }, new Map())
 
   const isPremium = profile?.is_premium || false
+  const { count: savedSearchCount } = await supabase.from('saved_catalog_searches').select('id',{count:'exact',head:true}).eq('user_id',user.id)
   const admin = await createAdminClient()
   const listingIds = (listings || []).map((listing) => listing.id)
   const { data: qualityStates } = listingIds.length > 0
@@ -222,6 +223,7 @@ export default async function DashboardPage({
           <div className="bg-background p-6 rounded-2xl border shadow-sm h-fit">
             <h2 className="text-lg font-semibold mb-4">Account Status</h2>
             <Link href="/dashboard/searches" className="mb-4 flex min-h-11 items-center gap-2 rounded-xl border border-orange-200 bg-orange-50 p-4 font-semibold text-orange-800"><BellRing className="h-5 w-5"/>My search alerts</Link>
+            {isPremium&&savedSearchCount===0?<div className="mb-4 rounded-xl border border-orange-200 p-4"><p className="font-semibold">Your first search alert is included</p><p className="mt-2 text-sm text-muted-foreground">Looking for a balloon, basket or burner? Choose what you need and get an email when a new match appears.</p><Link href="/dashboard/searches#create-search" className="mt-3 inline-flex min-h-11 items-center font-semibold text-primary underline">Create my first search alert</Link></div>:null}
             <div className={`p-4 rounded-xl border ${isPremium ? 'bg-accent/10 border-accent/20 text-accent-foreground' : 'bg-muted border-border text-muted-foreground'}`}>
               <div className="flex items-center gap-3">
                 <div className={`w-10 h-10 rounded-full flex items-center justify-center ${isPremium ? 'bg-accent text-white' : 'bg-secondary text-secondary-foreground'}`}>

@@ -1,7 +1,9 @@
 import { createClient } from '@/utils/supabase/server'
 import { Check, Plane, Lock, Star } from 'lucide-react'
 import { createPremiumCheckout } from './actions'
-import { redirect } from 'next/navigation'
+import Link from 'next/link'
+import { searchAlertReturnPath } from '@/utils/search-alert-onboarding.mjs'
+import { savedSearchLabel } from '@/utils/saved-searches.mjs'
 import { Metadata } from 'next'
 
 export const metadata: Metadata = {
@@ -9,7 +11,12 @@ export const metadata: Metadata = {
   description: 'Get new listing alerts, saved-search matches and early access to promoted AeroTrade listings for 9.99 EUR per year.',
 }
 
-export default async function PricingPage() {
+export default async function PricingPage({searchParams}:{searchParams:Promise<{returnTo?:string;canceled?:string}>}) {
+  const params=await searchParams
+  const returnPath=searchAlertReturnPath(params.returnTo)
+  const draft=Object.fromEntries(new URL(returnPath,'https://aerotrade.app').searchParams)
+  const searchLabel=savedSearchLabel({...draft,query:draft.q})
+  const loginPath='/login?redirectTo='+encodeURIComponent('/pricing?returnTo='+encodeURIComponent(returnPath))
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   
@@ -28,6 +35,9 @@ export default async function PricingPage() {
           Get new AeroTrade listing alerts, daily matches for your saved searches across the marketplaces we review, and a 48-hour head start on promoted AeroTrade listings.
         </p>
       </div>
+
+      {searchLabel?<p className="mb-8 rounded-xl border border-orange-200 bg-orange-50 p-4 text-sm"><strong>Your search: {searchLabel}</strong><br/>We will keep these filters through sign-in and checkout. After Premium is active, confirm your search to start its emails.</p>:null}
+      {params.canceled?<p role="status" className="mb-8 rounded-xl border p-4 text-sm">Checkout was canceled. Your search is still ready below; you can return to it whenever you like.</p>:null}
 
       <div className="grid md:grid-cols-2 gap-8 items-start">
         
@@ -66,17 +76,12 @@ export default async function PricingPage() {
 
           <div className="mt-auto">
             {!user ? (
-               <form action={async () => { 'use server'; redirect('/login?redirectTo=/pricing') }}>
-                <button className="w-full bg-foreground text-background hover:bg-foreground/90 py-4 rounded-xl font-bold text-lg transition-all shadow-md">
-                   Login to Upgrade
-                </button>
-               </form>
+               <Link href={loginPath} className="block w-full bg-foreground text-background hover:bg-foreground/90 py-4 rounded-xl text-center font-bold text-lg transition-all shadow-md">Sign in or create an account</Link>
             ) : isPremium ? (
-              <button disabled className="w-full bg-primary/20 text-primary py-4 rounded-xl font-bold text-lg cursor-not-allowed">
-                 AeroTrade Premium is active
-              </button>
+              <><p className="mb-3 text-center text-sm font-semibold text-primary">AeroTrade Premium is active</p><Link href={returnPath} className="block w-full rounded-xl bg-primary py-4 text-center text-lg font-bold text-primary-foreground">Set up my search alerts</Link></>
             ) : (
               <form action={createPremiumCheckout}>
+                <input type="hidden" name="returnTo" value={returnPath}/>
                 <button className="w-full bg-primary text-primary-foreground hover:bg-primary/90 py-4 rounded-xl font-bold text-lg transition-all shadow-md hover:shadow-xl hover:-translate-y-1 flex items-center justify-center gap-2">
                   <Plane className="w-5 h-5" /> 
                   Get AeroTrade Premium

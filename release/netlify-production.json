@@ -1,20 +1,18 @@
 {
   "schemaVersion": 2,
-  "releaseId": "2026-12-08-measurement-newsletter-catalog",
-  "productionBaseCommit": "291fcd129fee10e2da882587a02fd7e776468929",
+  "releaseId": "2026-12-08-premium-search-onboarding",
+  "productionBaseCommit": "10938dfa92447dea21ae188ddeec603a5d2f5935",
   "expectedProductionDeploys": 1,
   "requiresExplicitApproval": true,
   "database": {
     "provider": "supabase",
     "applyBeforeApplication": true,
     "requiresExactConfirmation": true,
-    "migrationCount": 1,
-    "migrationVersions": [
-      "20261208080000"
-    ],
+    "migrationCount": 0,
+    "migrationVersions": [],
     "externalAppliedVersions": [
       "20260925160000"
     ],
-    "migrationManifestSha256": "a6e32a7313cf8ca7a5a2aee6e03f96d0462ebc21454b0b20ae62a6e6ddc9d787"
+    "migrationManifestSha256": "b1fe4a034c718d982c284f04e82d842de814ffc5ce5ae04897b3f38f6dad50c5"
   }
 }

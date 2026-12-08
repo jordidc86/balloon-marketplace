@@ -1,6 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildPremiumCheckoutParams } from '../src/utils/premium-checkout-config.mjs'
+import { buildPremiumCheckoutParams,premiumCheckoutIdempotencyKey } from '../src/utils/premium-checkout-config.mjs'
+
+test('checkout retries reuse a session only for the same saved-search return journey',()=>{
+  const input={userId:'test-user',source:'pricing',successUrl:'https://aerotrade.app/dashboard/searches?q=N77',cancelUrl:'https://aerotrade.app/pricing',now:1796700000000}
+  assert.equal(premiumCheckoutIdempotencyKey(input),premiumCheckoutIdempotencyKey({...input,now:input.now+1000}))
+  assert.notEqual(premiumCheckoutIdempotencyKey(input),premiumCheckoutIdempotencyKey({...input,successUrl:'https://aerotrade.app/dashboard/searches?q=MK21'}))
+  assert.notEqual(premiumCheckoutIdempotencyKey(input),premiumCheckoutIdempotencyKey({...input,now:input.now+600000}))
+})
 
 test('Premium checkout configuration is bound to AeroTrade product, price and trusted returns', () => {
   const params = buildPremiumCheckoutParams({

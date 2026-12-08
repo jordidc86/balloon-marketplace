@@ -1,6 +1,6 @@
 import { createAdminClient } from '@/utils/supabase/server'
 import { stripe } from '@/utils/stripe'
-import { buildPremiumCheckoutParams } from '@/utils/premium-checkout-config.mjs'
+import { buildPremiumCheckoutParams,premiumCheckoutIdempotencyKey } from '@/utils/premium-checkout-config.mjs'
 import type Stripe from 'stripe'
 
 type PremiumCheckoutSource = 'signup' | 'pricing' | 'dashboard' | 'admin'
@@ -24,7 +24,7 @@ export async function createPremiumMembershipCheckout({
 }) {
   const params = buildPremiumCheckoutParams({ userId, userEmail, stripeCustomerId, origin, source, successPath, cancelPath }) as Stripe.Checkout.SessionCreateParams
   const session = await stripe.checkout.sessions.create(params, {
-    idempotencyKey: `premium-${source}-${userId}-${Math.floor(Date.now() / 600000)}`,
+    idempotencyKey: premiumCheckoutIdempotencyKey({userId,source,successUrl:params.success_url,cancelUrl:params.cancel_url}),
   })
 
   if (!session.url) throw new Error('Failed to create Stripe session')

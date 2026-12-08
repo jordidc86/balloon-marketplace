@@ -1,6 +1,12 @@
 import { buyerEarlyAccessProduct } from './paid-product-labels.mjs'
+import { createHash } from 'node:crypto'
 
 const premiumCheckoutSources = ['signup', 'pricing', 'dashboard', 'admin']
+
+export function premiumCheckoutIdempotencyKey({userId,source,successUrl,cancelUrl,now=Date.now()}) {
+  const journey=createHash('sha256').update(JSON.stringify([successUrl,cancelUrl])).digest('hex').slice(0,16)
+  return `premium-${source}-${userId}-${Math.floor(now/600000)}-${journey}`
+}
 
 function trustedPath(value, fallback) {
   return typeof value === 'string' && value.startsWith('/') && !value.startsWith('//') ? value : fallback
