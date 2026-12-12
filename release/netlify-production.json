@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "releaseId": "2026-12-08-premium-search-onboarding",
-  "productionBaseCommit": "10938dfa92447dea21ae188ddeec603a5d2f5935",
+  "releaseId": "2026-12-12-home-listing-currency",
+  "productionBaseCommit": "a93afae477608535a65b4c54c9c321ba9a4d1be2",
   "expectedProductionDeploys": 1,
   "requiresExplicitApproval": true,
   "database": {

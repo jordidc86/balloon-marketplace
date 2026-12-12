@@ -162,7 +162,7 @@ export default async function Home() {
               const primaryImage = canViewFully ? getPrimaryImageUrl(listing) : null
               const displayTitle = canViewFully ? listing.title : getPublicTeaserTitle(listing.category)
               const displayPrice = canViewFully
-                ? listing.price === 0 ? 'Inquire' : `€${Number(listing.price).toLocaleString()}`
+                ? listing.price === 0 ? 'Inquire' : Number(listing.price).toLocaleString(undefined, { style: 'currency', currency: listing.currency, minimumFractionDigits: 0, maximumFractionDigits: 2 })
                 : 'Premium Exclusive'
               const publicAtLabel = listing.public_at
                 ? formatDistanceToNow(new Date(listing.public_at))
