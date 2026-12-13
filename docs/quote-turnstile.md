@@ -25,6 +25,6 @@ Tests used the real local Supabase schema and Auth runtime, the actual Next.js f
 
 Dummy keys are accepted only when the configured application origin is loopback, both keys are documented Cloudflare test keys, and the provider response positively identifies a test validation. They are rejected for `https://aerotrade.app`, even if accidentally configured there. Production verification checks both hostname and action without a testing exception. The private evidence is outside the Git checkout in `/Users/jordi/Documents/Codex/Aerotrade/quote-turnstile-2026-12-13/`.
 
-Production activation and real-widget verification remain pending Cloudflare login. Passing dummy-key tests does not establish that the real widget has been configured or that production is protected.
+The dedicated managed widget was configured for `aerotrade.app` on 13 December 2026; its real key pair was installed and read back in the Netlify production context using the existing plan. Runtime activation still requires the reviewed release and public verification. Netlify Free uses its default variable scopes; the server secret is referenced only in server code and is never public-prefixed. Passing dummy-key tests alone does not establish that production is protected.
 
 References: [Siteverify](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/), [official testing keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/), [widget rendering](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/).
