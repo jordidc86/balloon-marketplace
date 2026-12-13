@@ -16,9 +16,9 @@ export const newBalloonQuoteAbuseLimits = Object.freeze({
   identityWindowMs: 24 * 60 * 60 * 1000,
   identityMax: 2,
   globalWindowMs: 15 * 60 * 1000,
-  globalMax: 5,
+  globalMax: 50,
   dailyWindowMs: 24 * 60 * 60 * 1000,
-  dailyMax: 12,
+  dailyMax: 1000,
   submissionWindowMs: 60 * 60 * 1000,
   submissionMax: 5,
 })

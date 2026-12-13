@@ -1,7 +1,7 @@
 # AeroTrade Source Index
 
 Status: Source routing index; historical production evidence is dated.
-Last updated: 2026-10-27.
+Last updated: 2026-12-13.
 
 Start with [Mac Mini readiness](docs/mac-mini-readiness-2026-10-27.md). The August reports below are historical, not current production proof.
 
@@ -12,6 +12,7 @@ Start with [Mac Mini readiness](docs/mac-mini-readiness-2026-10-27.md). The Augu
 | `AGENTS.md` | Agent operating contract and approval boundary | Yes |
 | `README.md` | Operational project notes and safe local checks | Yes |
 | `package.json` | Scripts and dependencies | Yes |
+| `docs/quote-turnstile.md` | Quote-form widget setup, server verification, local tests and activation gate | Yes, before deploying quote protection |
 | `reviews/latest-summary.md` | Current improvement-loop summary | Yes |
 | `reviews/marketplace-audit-2026-08-31-v8.json` | Latest PII-free read-only production counts for supply, demand, opportunities, communications and revenue | Yes, before commercial activation decisions |
 | `reviews/aerotrade-category-scorecard-2026-08-31-v8.md` | Evidence-weighted readiness and commercial proof across the twelve objective categories | Yes, when choosing the next material bottleneck |
@@ -29,6 +30,7 @@ Start with [Mac Mini readiness](docs/mac-mini-readiness-2026-10-27.md). The Augu
 | `docs/production-audit-runbook.md` | Post-deploy verification and rollback gate | Yes, after an approved deploy |
 | `docs/grouped-release-social-economics-20260829.md` | Exact migration, one-deploy, verification and non-destructive rollback plan for the current release candidate | Yes, before approving this release |
 | `scripts/audit-local.mjs` | Static operational contract checks | Yes, before every release |
+
 
 ## Product Areas
 

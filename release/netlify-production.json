@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "releaseId": "2026-12-12-home-listing-currency",
-  "productionBaseCommit": "a93afae477608535a65b4c54c9c321ba9a4d1be2",
+  "releaseId": "2026-12-13-quote-turnstile",
+  "productionBaseCommit": "43ed4ee76cfa9fd9a192f7372f556cee5299eee3",
   "expectedProductionDeploys": 1,
   "requiresExplicitApproval": true,
   "database": {

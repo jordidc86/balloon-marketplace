@@ -68,9 +68,9 @@ test('confirmed quote spam is rejected independently of rotating contact details
     identityWindowMs: 86_400_000,
     identityMax: 2,
     globalWindowMs: 900_000,
-    globalMax: 5,
+    globalMax: 50,
     dailyWindowMs: 86_400_000,
-    dailyMax: 12,
+    dailyMax: 1000,
     submissionWindowMs: 3_600_000,
     submissionMax: 5,
   })

@@ -12,24 +12,35 @@ import {
 import { commercialJourneyKey, normalizeCommercialContext } from '@/utils/commercial-attribution.mjs'
 import { sendCommercialReceiptEmail } from '@/utils/commercial-notification'
 import { siteUrl } from '@/utils/site'
+import { verifyQuoteTurnstile, quoteFormFailure } from '@/utils/quote-turnstile.mjs'
 import { buildNewBalloonBuyerAcknowledgement } from '@/utils/new-balloon-buyer-acknowledgement.mjs'
 import { buildNewBalloonQuoteAdminNotification } from '@/utils/new-balloon-admin-notification.mjs'
 
 const adminEmail = process.env.ADMIN_EMAIL?.trim()
 
-export async function submitNewBalloonQuote(formData: FormData) {
+export type QuoteFormState = { error: string | null; values: Record<string, string>; attempt: number }
+
+export async function submitNewBalloonQuote(previousState: QuoteFormState, formData: FormData): Promise<QuoteFormState> {
+  const failure = (message: string): QuoteFormState => quoteFormFailure(formData, message, previousState?.attempt)
   let request
   try {
     request = parseNewBalloonQuoteRequest(formData)
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unable to submit this request.'
-    redirect('/new-balloon?error=' + encodeURIComponent(message))
+    return failure(message)
   }
 
   // Sinkhole confirmed campaigns before touching storage or email providers.
   if (isKnownNewBalloonQuoteAbuse(request)) {
     redirect('/new-balloon?success=true')
   }
+
+  const verified = await verifyQuoteTurnstile(formData.get('cf-turnstile-response'), {
+    secret: process.env.TURNSTILE_SECRET_KEY,
+    siteKey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
+    siteOrigin: siteUrl,
+  })
+  if (!verified) return failure('We could not verify the security check. Please try again; your details are still here.')
 
   const requestHeaders = await headers()
   const attribution = normalizeCommercialContext({
@@ -48,7 +59,7 @@ export async function submitNewBalloonQuote(formData: FormData) {
     process.env.SUPABASE_SERVICE_ROLE_KEY,
   )
   if (!submissionKey) {
-    redirect('/new-balloon?error=' + encodeURIComponent('We could not safely record your request. Please try again.'))
+    return failure('We could not safely record your request. Please try again.')
   }
 
   const storageResult = await (async () => {
@@ -139,10 +150,10 @@ export async function submitNewBalloonQuote(formData: FormData) {
 
   if (storageResult.kind === 'duplicate') redirect('/new-balloon?success=true&duplicate=true')
   if (storageResult.kind === 'rate_limited') {
-    redirect('/new-balloon?error=' + encodeURIComponent('Too many requests were received. Please try again later.'))
+    return failure('Too many requests were received. Please try again later.')
   }
   if (storageResult.kind === 'failed') {
-    redirect('/new-balloon?error=' + encodeURIComponent('We could not save your request. Please try again.'))
+    return failure('We could not save your request. Please try again.')
   }
   const { requestId, supabase } = storageResult
 

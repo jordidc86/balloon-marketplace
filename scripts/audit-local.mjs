@@ -953,7 +953,17 @@ const checks = [
   {
     name: 'New-balloon alternatives preserve marketplace demand and source context',
     file: 'src/app/new-balloon/page.tsx',
-    required: ['normalizeNewBalloonDemandContext', 'normalizeNewBalloonManufacturerPreference', 'We carried your marketplace search into this request.', '<CommercialAttributionFields />', 'Request an indicative budget', '/new-balloon/pasha', '/new-balloon/schroeder'],
+    required: ['normalizeNewBalloonDemandContext', 'normalizeNewBalloonManufacturerPreference', '<NewBalloonQuoteForm', 'demandContext={demandContext}', 'Request an indicative budget', '/new-balloon/pasha', '/new-balloon/schroeder'],
+  },
+  {
+    name: 'Quote form keeps search context, attribution and visitor values through security retries',
+    file: 'src/app/new-balloon/NewBalloonQuoteForm.tsx',
+    required: ['We carried your marketplace search into this request.', '<CommercialAttributionFields />', 'useActionState', 'state.values.notes', 'state.values.equipment_type', 'state.values.privacy_consent', '<QuoteTurnstile', 'verification.attempt !== state.attempt'],
+  },
+  {
+    name: 'Quote anti-bot verification is server-side, host-bound, action-bound and fails closed',
+    file: 'src/utils/quote-turnstile.mjs',
+    required: ['https://challenges.cloudflare.com/turnstile/v0/siteverify', 'result.hostname === hostname', "result.action === 'quote_request'", 'AbortSignal.timeout(8000)', 'if (usesTestKey && !localTest) return false'],
   },
   {
     name: 'Pasha and Schroeder acquisition paths stay non-binding and manufacturer-specific',

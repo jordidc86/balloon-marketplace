@@ -42,6 +42,7 @@ export default function PrivacyPage() {
           <li><strong>To Sellers:</strong> If you send a tracked enquiry, the contact details and message you provide are shared with the seller of that listing.</li>
           <li><strong>Wanted equipment:</strong> A wanted request is private by default. AeroTrade may use it to identify relevant supply; it is not published as a public listing.</li>
           <li><strong>Listing watches:</strong> A watch and its email address remain private. Sellers can see only the aggregate number of confirmed watchers for their own listings.</li>
+          <li><strong>Spam protection:</strong> The new-balloon quotation form uses Cloudflare Turnstile to check for automated submissions. Cloudflare processes browser and connection signals for this security check. The form details are not included in our verification request to Cloudflare.</li>
           <li><strong>Service Providers:</strong> We use third-party tools (like Stripe for payments and Resend for emails) which have access to limited data strictly to perform their functions.</li>
         </ul>
         

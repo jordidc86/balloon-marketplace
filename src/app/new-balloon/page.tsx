@@ -1,13 +1,12 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
-import { ArrowRight, Calculator, Factory, Send } from 'lucide-react'
+import { ArrowRight, Calculator, Factory } from 'lucide-react'
 import { siteUrl, supportEmail } from '@/utils/site'
 import { normalizeNewBalloonLeadSource } from '@/utils/new-balloon-lead.mjs'
 import { buildNewBalloonServiceJsonLd, serializeJsonLd } from '@/utils/marketplace-seo.mjs'
 import { equipmentTypeForCategory, normalizeNewBalloonDemandContext } from '@/utils/new-balloon-request.mjs'
 import { getNewBalloonManufacturer, inferNewBalloonManufacturerPreference, normalizeNewBalloonManufacturerPreference } from '@/utils/new-balloon-manufacturers.mjs'
-import { submitNewBalloonQuote } from './actions'
-import CommercialAttributionFields from '@/components/CommercialAttributionFields'
+import NewBalloonQuoteForm from './NewBalloonQuoteForm'
 
 export const metadata: Metadata = {
   title: 'New Balloon Quote | AeroTrade Marketplace',
@@ -101,136 +100,15 @@ export default async function NewBalloonPage({
               </div>
             )}
 
-            {error && (
-              <div className="mb-6 border border-destructive/30 bg-destructive/10 p-4 text-sm font-medium text-destructive">
-                {error}
-              </div>
-            )}
-
-            <form action={submitNewBalloonQuote} className="space-y-5">
-              <CommercialAttributionFields />
-              <input type="hidden" name="source_context" value={sourceContext} />
-              <input type="hidden" name="requested_category" value={demandContext.requested_category || ''} />
-              <label className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
-                Company website
-                <input name="company_website" tabIndex={-1} autoComplete="off" />
-              </label>
-              {(demandContext.requested_equipment || demandContext.requested_category) ? (
-                <div className="border border-primary/20 bg-primary/5 p-4 text-sm">
-                  <p className="font-semibold">We carried your marketplace search into this request.</p>
-                  <p className="mt-1 text-muted-foreground">Confirm or adjust the equipment and configuration below; AeroTrade will use it to prepare the first price direction.</p>
-                </div>
-              ) : null}
-              {selectedManufacturer ? (
-                <div className="border border-primary/20 bg-primary/5 p-4 text-sm">
-                  <p className="font-semibold">{selectedManufacturer.shortName} has been carried into this request.</p>
-                  <p className="mt-1 text-muted-foreground">You can keep this preference or ask AeroTrade to advise between both manufacturers.</p>
-                </div>
-              ) : null}
-              <div className="grid gap-4 sm:grid-cols-2">
-                <label className="space-y-1.5 text-sm font-medium">
-                  Name *
-                  <input name="name" required className="w-full border bg-input/50 px-3 py-2 outline-none focus:ring-2 focus:ring-primary" />
-                </label>
-                <label className="space-y-1.5 text-sm font-medium">
-                  Email *
-                  <input name="email" type="email" required className="w-full border bg-input/50 px-3 py-2 outline-none focus:ring-2 focus:ring-primary" />
-                </label>
-                <label className="space-y-1.5 text-sm font-medium">
-                  Phone
-                  <input name="phone" type="tel" className="w-full border bg-input/50 px-3 py-2 outline-none focus:ring-2 focus:ring-primary" />
-                </label>
-                <label className="space-y-1.5 text-sm font-medium">
-                  Country
-                  <input name="country" className="w-full border bg-input/50 px-3 py-2 outline-none focus:ring-2 focus:ring-primary" />
-                </label>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <label className="space-y-1.5 text-sm font-medium">
-                  Manufacturer preference
-                  <select name="manufacturer_preference" defaultValue={manufacturerPreference} className="w-full border bg-input/50 px-3 py-2 outline-none focus:ring-2 focus:ring-primary">
-                    <option value="advice">Advise me</option>
-                    <option value="pasha">Pasha</option>
-                    <option value="schroeder">Schroeder</option>
-                  </select>
-                </label>
-                <label className="space-y-1.5 text-sm font-medium">
-                  Equipment type *
-                  <select name="equipment_type" required defaultValue={defaultEquipmentType} className="w-full border bg-input/50 px-3 py-2 outline-none focus:ring-2 focus:ring-primary">
-                    <option value="" disabled>Select one...</option>
-                    <option value="complete-balloon">Complete balloon</option>
-                    <option value="envelope-only">Envelope only</option>
-                    <option value="basket">Basket</option>
-                    <option value="burner">Burner</option>
-                    <option value="bottom-end">Bottom end</option>
-                    <option value="cylinder">Cylinder</option>
-                    <option value="other-equipment">Other equipment</option>
-                  </select>
-                </label>
-                <label className="space-y-1.5 text-sm font-medium sm:col-span-2">
-                  What are you looking for?
-                  <input name="requested_equipment" defaultValue={demandContext.requested_equipment} placeholder="e.g. Schroeder G42 or a 4-passenger complete balloon" className="w-full border bg-input/50 px-3 py-2 outline-none focus:ring-2 focus:ring-primary" />
-                </label>
-                <label className="space-y-1.5 text-sm font-medium sm:col-span-2">
-                  Preferred delivery / operating country
-                  <input name="requested_country" defaultValue={demandContext.requested_country} placeholder="e.g. Portugal" className="w-full border bg-input/50 px-3 py-2 outline-none focus:ring-2 focus:ring-primary" />
-                </label>
-                <label className="space-y-1.5 text-sm font-medium">
-                  Volume / capacity
-                  <input name="volume_or_capacity" placeholder="e.g. 105,000 cu ft / 4 passengers" className="w-full border bg-input/50 px-3 py-2 outline-none focus:ring-2 focus:ring-primary" />
-                </label>
-                <label className="space-y-1.5 text-sm font-medium">
-                  Intended use
-                  <select name="intended_use" defaultValue="private" className="w-full border bg-input/50 px-3 py-2 outline-none focus:ring-2 focus:ring-primary">
-                    <option value="private">Private flying</option>
-                    <option value="commercial-rides">Commercial rides</option>
-                    <option value="advertising">Advertising / branded balloon</option>
-                    <option value="competition">Competition</option>
-                    <option value="training">Training</option>
-                  </select>
-                </label>
-                <label className="space-y-1.5 text-sm font-medium">
-                  Budget range
-                  <select name="budget_range" defaultValue="not-specified" className="w-full border bg-input/50 px-3 py-2 outline-none focus:ring-2 focus:ring-primary">
-                    <option value="not-specified">Not specified</option>
-                    <option value="under-50k">Under 50k EUR</option>
-                    <option value="50k-100k">50k-100k EUR</option>
-                    <option value="100k-150k">100k-150k EUR</option>
-                    <option value="150k-plus">150k+ EUR</option>
-                  </select>
-                </label>
-                <label className="space-y-1.5 text-sm font-medium">
-                  Timeline
-                  <select name="timeline" defaultValue="exploring" className="w-full border bg-input/50 px-3 py-2 outline-none focus:ring-2 focus:ring-primary">
-                    <option value="exploring">Just exploring</option>
-                    <option value="0-3-months">0-3 months</option>
-                    <option value="3-6-months">3-6 months</option>
-                    <option value="6-12-months">6-12 months</option>
-                  </select>
-                </label>
-              </div>
-
-              <label className="block space-y-1.5 text-sm font-medium">
-                Colours, branding or artwork idea
-                <textarea name="colors_or_branding" rows={3} placeholder="Colours, sponsor/logo idea, style references..." className="w-full border bg-input/50 px-3 py-2 outline-none focus:ring-2 focus:ring-primary" />
-              </label>
-
-              <label className="block space-y-1.5 text-sm font-medium">
-                Notes
-                <textarea name="notes" rows={4} placeholder="Anything else we should know?" className="w-full border bg-input/50 px-3 py-2 outline-none focus:ring-2 focus:ring-primary" />
-              </label>
-
-              <label className="flex items-start gap-3 text-sm text-muted-foreground">
-                <input name="privacy_consent" type="checkbox" required className="mt-1" />
-                <span>I ask AeroTrade to use these details to respond to this quotation request. See the <Link href="/privacy" className="font-semibold text-primary underline">privacy policy</Link>.</span>
-              </label>
-
-              <button className="inline-flex w-full items-center justify-center gap-2 bg-primary px-5 py-3 font-bold text-primary-foreground hover:bg-primary/90">
-                <Send className="h-4 w-4" />
-                Request Approximate Budget & Visual Concept
-              </button>
-            </form>
+            <NewBalloonQuoteForm
+              sourceContext={sourceContext}
+              demandContext={demandContext}
+              defaultEquipmentType={defaultEquipmentType}
+              manufacturerPreference={manufacturerPreference}
+              selectedManufacturerName={selectedManufacturer?.shortName || null}
+              turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ''}
+              initialError={error}
+            />
           </div>
         </div>
       </section>
